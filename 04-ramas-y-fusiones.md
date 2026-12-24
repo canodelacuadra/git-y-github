@@ -1,8 +1,8 @@
-# 03 · Ramas y fusiones
+# 04 · Ramas y fusiones
 
-> **Objetivo del bloque:** crear ramas para trabajar sin tocar `main`, fusionarlas con criterio, resolver conflictos sin pánico y representar todo el proceso con `gitGraph`.
+> **Qué vas a aprender:** crear ramas para trabajar sin tocar `main`, cambiar entre ellas, fusionarlas con criterio y resolver conflictos sin perder trabajo.
 
-## Índice del bloque
+## Índice
 
 1. [¿Qué es una rama?](#1-qué-es-una-rama)
 2. [Crear y cambiar de rama](#2-crear-y-cambiar-de-rama)
@@ -11,9 +11,7 @@
 5. [Conflictos](#5-conflictos)
 6. [Cópialo tú: un conflicto paso a paso](#6-cópialo-tú-un-conflicto-paso-a-paso)
 7. [Buenas prácticas con ramas](#7-buenas-prácticas-con-ramas)
-8. [Errores típicos](#8-errores-típicos)
-9. [Ejercicios](#9-ejercicios)
-10. [Chuleta del bloque](#10-chuleta-del-bloque)
+8. [Problemas frecuentes](#8-problemas-frecuentes)
 
 ---
 
@@ -69,23 +67,14 @@ Para qué sirven:
 
 Usa `git switch` para ramas y `git restore` para archivos: son los comandos modernos, más claros que el viejo `git checkout`, que servía para ambas cosas.
 
-### ¿Y en Mermaid `gitGraph`?
-
-| Acción real | En `gitGraph` |
-|---|---|
-| `git branch feature-login` (solo crear) | No tiene equivalente directo; `branch` ya cambia de rama |
-| `git switch -c feature-login` (crear y cambiar) | `branch feature-login` |
-| `git switch main` | `checkout main` o `switch main` |
-| `git switch feature-login` | `checkout feature-login` |
-
-> **Truco de examen:** en Mermaid, `branch nombre` **crea y cambia** a la nueva rama. En Git real, `git branch nombre` **solo crea**; para crear y cambiar se usa `git switch -c nombre`. Muchos alumnos escriben `git branch feature` y luego hacen commits… que acaban en `main`.
+> En Git, `git branch nombre` **solo crea** la rama; para crearla y cambiarte a ella se usa `git switch -c nombre`. Si creas la rama con `git branch` y haces commits sin cambiar, los commits acaban en la rama en la que estabas.
 
 ### Nombres de rama
 
 - Minúsculas, sin espacios ni tildes: `feature-contacto`, `fix-menu`, `docs-readme`.
 - Descriptivos: mejor `feature-login` que `prueba2`.
 - Un nombre por tarea. Si una rama hace tres cosas distintas, divídela.
-- Las barras están permitidas (`feature/login`, `hotfix/pago`), pero en estos apuntes usaremos guiones para evitar confusiones en los diagramas.
+- Las barras están permitidas (`feature/login`, `hotfix/pago`), pero en estos apuntes usaremos guiones para evitar confusiones.
 
 ### ¿Qué pasa con los cambios sin confirmar al cambiar de rama?
 
@@ -168,17 +157,7 @@ $ git log --oneline --graph --decorate --all
 * 5c4b3a2 feat: crea página inicial
 ```
 
-Por eso, si dibujas el resultado final con `gitGraph`, los commits aparecen en una sola línea:
-
-```mermaid
-gitGraph
-    commit id: "feat: crea página inicial"
-    commit id: "feat: añade hoja de estilos"
-    commit id: "chore: ignora logs"
-    commit id: "feat: añade contacto"
-```
-
-> Ojo: si dibujas `branch feature-contacto`, un commit y luego `merge feature-contacto`, Mermaid **sí** dibuja un commit de merge. Eso no coincide con un fast-forward real. Para que el dibujo y la realidad coincidan, usa `git merge --no-ff` (como veremos ahora) o dibuja el historial lineal resultante.
+El historial queda lineal, sin commit de merge: los commits de `feature-contacto` aparecen seguidos de los de `main`.
 
 Borra la rama ya integrada:
 
@@ -201,7 +180,7 @@ git tag -a v0.2 -m "Versión 0.2 con contacto"
 git branch -d feature-contacto
 ```
 
-Diagrama equivalente:
+Esquema del historial resultante:
 
 ```mermaid
 gitGraph
@@ -224,7 +203,7 @@ gitGraph
 | Historial lineal, sin rastro de la rama | Se ve cuándo se creó y se integró la rama |
 | Más simple, pero pierdes contexto | Más legible para documentar funcionalidades |
 | `git log --graph` no muestra bifurcación | `git log --graph` muestra la bifurcación |
-| El `gitGraph` con `branch` + `merge` **no** encaja | El `gitGraph` con `branch` + `commit` + `merge` **sí** encaja |
+| Si luego quieres saber qué commits eran de la rama, cuesta más | Se distingue claramente el trabajo de la rama y su integración |
 
 En proyectos de clase y en muchos equipos se usa `--no-ff` para ramas de funcionalidad: el historial conserva la información de que aquellos commits se desarrollaron aparte y se integraron en un momento concreto.
 
@@ -427,7 +406,7 @@ git tag -a v0.2 -m "Versión 0.2 con página de contacto"
 git branch -d feature-contacto
 ```
 
-Diagrama final:
+Esquema final del historial:
 
 ```mermaid
 gitGraph
@@ -456,257 +435,17 @@ gitGraph
 
 ---
 
-## 8. Errores típicos
+## 8. Problemas frecuentes
 
-| # | Error | Qué ocurre | Solución |
-|---|---|---|---|
-| 1 | `git branch feature-login` y hacer commit sin cambiar | El commit cae en `main`; la rama nueva se queda en el commit anterior | `git switch -c feature-login` para crear **y** cambiar; si ya creaste la rama, `git switch feature-login` |
-| 2 | Creer que `branch` de Mermaid solo crea | El diagrama no coincide con los comandos que escribes | Recuerda: `branch` en Mermaid equivale a `git switch -c` |
-| 3 | Intentar cambiar de rama con cambios sin confirmar que chocan | `Your local changes would be overwritten` | Confirma con `git commit` o guarda con `git stash`; luego cambia |
-| 4 | Fusionar desde la rama equivocada | `git merge` fusiona **en la rama actual**, no en la que nombras | `git switch main` antes de `git merge feature-x` |
-| 5 | Entrar en pánico con un conflicto | `CONFLICT` y archivos con `<<<<<<<` | Editar, quitar marcadores, `git add`, `git commit`; o `git merge --abort` |
-| 6 | Confirmar el archivo con los marcadores dentro | El proyecto queda roto aunque Git no se queje | Abre el archivo y comprueba que no queda `<<<<<<<`, `=======` ni `>>>>>>>` |
-| 7 | `git branch -d rama` y Git se niega | `error: the branch 'rama' is not fully merged` | La rama tiene commits sin fusionar: fusiónala primero; solo usa `-D` si estás seguro de que quieres descartarla |
-| 8 | Poner espacios en el nombre de rama | `fatal: 'feature login' is not a valid branch name` | Usa guiones: `feature-login` |
-| 9 | Repetir `checkout` justo después de `branch` en Mermaid | Es redundante, aunque no da error | `branch nueva` ya cambia de rama; solo usa `checkout` para volver a otra |
-| 10 | Pensar que fast-forward y el `merge` de Mermaid son iguales | El diagrama muestra un commit de merge que Git no creó | Usa `git merge --no-ff` o dibuja el historial lineal real |
-| 11 | Fusionar una rama ya fusionada | `Already up to date` | No es un error; comprueba el historial con `git log --graph --all --oneline` |
+| Problema | Qué ocurre | Solución |
+|---|---|---|
+| `git branch feature-login` y hacer commit sin cambiar | El commit cae en `main`; la rama nueva se queda en el commit anterior | `git switch -c feature-login` para crear **y** cambiar; si ya creaste la rama, `git switch feature-login` |
+| Intentar cambiar de rama con cambios sin confirmar que chocan | `Your local changes would be overwritten` | Confirma con `git commit` o guarda con `git stash`; luego cambia |
+| Fusionar desde la rama equivocada | `git merge` fusiona **en la rama actual**, no en la que nombras | `git switch main` antes de `git merge feature-x` |
+| Entrar en pánico con un conflicto | `CONFLICT` y archivos con `<<<<<<<` | Editar, quitar marcadores, `git add`, `git commit`; o `git merge --abort` |
+| Confirmar el archivo con los marcadores dentro | El proyecto queda roto aunque Git no se queje | Abre el archivo y comprueba que no queda `<<<<<<<`, `=======` ni `>>>>>>>` |
+| `git branch -d rama` y Git se niega | `error: the branch 'rama' is not fully merged` | La rama tiene commits sin fusionar: fusiónala primero; solo usa `-D` si estás seguro de que quieres descartarla |
+| Poner espacios en el nombre de rama | `fatal: 'feature login' is not a valid branch name` | Usa guiones: `feature-login` |
+| Fusionar una rama ya fusionada | `Already up to date` | No es un error; comprueba el historial con `git log --oneline --graph --all --decorate` |
 
----
-
-## 9. Ejercicios
-
-### Ejercicio 1 · Escribe los comandos
-
-Escribe la secuencia de comandos para:
-
-1. Crear la rama `feature-buscador` y cambiarte a ella.
-2. Hacer dos commits en esa rama (inventa mensajes adecuados).
-3. Volver a `main`.
-4. Fusionar la rama forzando commit de merge con el mensaje `merge: integra buscador`.
-5. Etiquetar la versión como `v0.3` con etiqueta anotada.
-6. Borrar la rama local.
-
-<details>
-<summary>Ver solución</summary>
-
-```bash
-git switch -c feature-buscador
-# editar archivos y confirmar dos veces
-git add .
-git commit -m "feat: añade caja de búsqueda"
-git add .
-git commit -m "test: prueba búsqueda sin resultados"
-git switch main
-git merge --no-ff feature-buscador -m "merge: integra buscador"
-git tag -a v0.3 -m "Versión 0.3 con buscador"
-git branch -d feature-buscador
-```
-
-</details>
-
-### Ejercicio 2 · Interpreta el diagrama
-
-```mermaid
-gitGraph
-    commit id: "Inicio"
-    branch feature-menu
-    commit id: "feat: menú"
-    commit id: "fix: enlace"
-    checkout main
-    commit id: "docs: README"
-    commit id: "chore: CI"
-    merge feature-menu id: "merge: menú" tag: "v0.3"
-    checkout feature-menu
-    commit id: "refactor: limpieza"
-```
-
-Responde:
-
-1. ¿Cuántos commits hay en `main` antes del merge (sin contar el merge)? ¿Y cuántos en `feature-menu`?
-2. ¿Qué dos commits tiene `main` que no estaban cuando se creó la rama?
-3. ¿Cuántos commits hay en total, contando el merge?
-4. ¿La rama `feature-menu` está fusionada completamente en `main` al final del diagrama? ¿Por qué?
-5. ¿Qué diferencia hay entre este merge y un fast-forward?
-
-<details>
-<summary>Ver solución</summary>
-
-1. En `main` hay **3 commits** antes del merge: «Inicio», «docs: README» y «chore: CI». En `feature-menu` hay **2 commits propios**: «feat: menú» y «fix: enlace» (además del ancestro común «Inicio»).
-2. «docs: README» y «chore: CI».
-3. 7: Inicio, feat menú, fix enlace, docs README, chore CI, merge y refactor limpieza.
-4. **No**: después del merge se hace `checkout feature-menu` y se añade «refactor: limpieza» solo a esa rama. `main` no contiene ese último commit.
-5. En un fast-forward no habría commit de merge ni bifurcación visible: `main` simplemente avanzaría hasta el último commit de `feature-menu`. Aquí hay un merge de tres vías (con commit de merge) porque ambas ramas avanzaron.
-
-</details>
-
-### Ejercicio 3 · Del guion al diagrama
-
-Dibuja el `gitGraph` resultante:
-
-- `main`: commits «Inicio» y «Estructura».
-- Se crea `feature-carrito` desde `main`.
-- En `feature-carrito`: «feat: carrito» y «fix: total».
-- Mientras tanto, en `main`: «docs: guía».
-- Se fusiona `feature-carrito` en `main` con `--no-ff`, con id `"merge: carrito"` y etiqueta `v0.4`.
-- Después se borra la rama (no cambia el dibujo).
-
-<details>
-<summary>Ver solución</summary>
-
-```mermaid
-gitGraph
-    commit id: "Inicio"
-    commit id: "Estructura"
-    branch feature-carrito
-    commit id: "feat: carrito"
-    commit id: "fix: total"
-    checkout main
-    commit id: "docs: guía"
-    merge feature-carrito id: "merge: carrito" tag: "v0.4"
-```
-
-</details>
-
-### Ejercicio 4 · Resuelve el conflicto
-
-Durante `git merge --no-ff feature-precio`, `index.html` queda así:
-
-```html
-<section>
-  <h2>Precios</h2>
-<<<<<<< HEAD
-  <p>Desde 10 € al mes.</p>
-=======
-  <p>Desde 12 € al mes. IVA incluido.</p>
-  <p>Primer mes gratis.</p>
->>>>>>> feature-precio
-</section>
-```
-
-Y `git status -s` muestra `UU index.html`.
-
-1. ¿Qué rama es `HEAD`? ¿Qué rama se está fusionando?
-2. Escribe cómo dejarías el párrafo final si quieres conservar el precio de `feature-precio` y la aclaración de que el primer mes es gratis, pero manteniendo el texto «IVA incluido».
-3. ¿Qué comandos ejecutarías para completar el merge? ¿Y para cancelarlo?
-
-<details>
-<summary>Ver solución</summary>
-
-1. `HEAD` es la rama actual, normalmente `main` si lanzaste el merge desde ahí. Se está fusionando `feature-precio`.
-2. Una posible resolución (borrando los tres marcadores):
-
-```html
-<section>
-  <h2>Precios</h2>
-  <p>Desde 12 € al mes. IVA incluido.</p>
-  <p>Primer mes gratis.</p>
-</section>
-```
-
-3. Para completar:
-
-```bash
-git add index.html
-git commit -m "merge: integra rama de precios"
-# o: git merge --continue
-```
-
-Para cancelar antes de confirmar:
-
-```bash
-git merge --abort
-```
-
-</details>
-
-### Ejercicio 5 · Fast-forward o merge commit
-
-Un compañero hace:
-
-```bash
-git switch -c feature-ayuda
-# dos commits en feature-ayuda
-git switch main
-git merge feature-ayuda
-```
-
-Y luego dibuja:
-
-```mermaid
-gitGraph
-    commit id: "Inicio"
-    branch feature-ayuda
-    commit id: "docs: ayuda 1"
-    commit id: "docs: ayuda 2"
-    checkout main
-    merge feature-ayuda
-```
-
-Explica si el diagrama es fiel al resultado real y cómo lo arreglarías.
-
-<details>
-<summary>Ver solución</summary>
-
-No es fiel si `main` no recibió commits mientras tanto: el merge sería **fast-forward**, sin commit de merge. El historial real sería lineal:
-
-```text
-* docs: ayuda 2 (HEAD -> main, feature-ayuda)
-* docs: ayuda 1
-* Inicio
-```
-
-Para que el diagrama coincida con la realidad hay dos opciones:
-
-1. En el repositorio, usar `git merge --no-ff feature-ayuda` para crear de verdad el commit de merge.
-2. En el diagrama, dibujar el resultado lineal sin `branch`/`merge`, o representar la rama y anotar que el merge fue fast-forward.
-
-</details>
-
-### Ejercicio 6 · Detecta los errores
-
-Corrige las siguientes situaciones:
-
-1. Un alumno ejecuta `git branch feature-x`, hace `git add .` y `git commit -m "feat: x"`. Luego `git branch` muestra que `feature-x` está en el commit anterior y `main` tiene el commit nuevo.
-2. Otro intenta `git merge feature-x` desde `feature-x` y obtiene `Already up to date`.
-3. Al intentar `git branch -d feature-y`, Git responde `error: the branch 'feature-y' is not fully merged`.
-4. En un archivo resuelto queda una línea `>>>>>>> feature-z`.
-
-<details>
-<summary>Ver solución</summary>
-
-1. Creó la rama con `git branch` (solo crea) y siguió en `main`. Debe cambiar a la rama antes de trabajar: `git switch -c feature-x` desde el principio; ahora puede mover el commit con `git switch feature-x` y después reajustar `main` (por ejemplo con `git branch -f main <commit-anterior>` o `git reset --hard` si aún no ha publicado nada). Lo importante es entender el porqué.
-2. Está fusionando una rama consigo misma (la rama actual es `feature-x`). Debe cambiar a la rama destino: `git switch main` y luego `git merge feature-x`.
-3. `feature-y` tiene commits que no están en la rama actual. Debe fusionarla primero; si de verdad quiere descartar esos commits, `git branch -D feature-y` (con cuidado).
-4. El conflicto no está terminado: queda un marcador. Hay que abrir el archivo, borrar todos los marcadores y revisar el contenido antes de `git add`.
-
-</details>
-
----
-
-## 10. Chuleta del bloque
-
-| Necesito… | Escribo… |
-|---|---|
-| Ver ramas locales | `git branch` |
-| Ver todas las ramas | `git branch -a` |
-| Crear rama y cambiarme | `git switch -c nombre` |
-| Crear rama sin cambiar | `git branch nombre` |
-| Cambiar de rama | `git switch nombre` |
-| Volver a la rama anterior | `git switch -` |
-| Renombrar rama actual | `git branch -m nuevo` |
-| Fusionar rama en la actual | `git merge nombre` |
-| Fusionar forzando merge commit | `git merge --no-ff nombre -m "merge: ..."` |
-| Etiquetar versión anotada | `git tag -a v1.0 -m "Versión 1.0"` |
-| Ver historial con ramas | `git log --oneline --graph --all --decorate` |
-| Ver última confirmación por rama | `git branch -vv` |
-| Cancelar merge con conflicto | `git merge --abort` |
-| Guardar cambios temporalmente | `git stash` / `git stash pop` |
-| Borrar rama fusionada | `git branch -d nombre` |
-| Borrar rama a la fuerza | `git branch -D nombre` |
-| En Mermaid crear y cambiar de rama | `branch nombre` |
-| En Mermaid cambiar de rama | `checkout nombre` (o `switch nombre`) |
-| En Mermaid fusionar en la actual | `merge nombre` |
-| En Mermaid etiquetar | `tag: "v1.0"` en un `commit` o `merge` |
-
-> Siguiente bloque: llevar tu repositorio local a GitHub, compartirlo y colaborar con `push`, `pull` y *pull requests*.
+> Siguiente bloque: llevar tu repositorio a GitHub y trabajar con repositorios remotos.

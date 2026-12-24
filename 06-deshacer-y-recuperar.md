@@ -1,8 +1,8 @@
-# 05 · Deshacer y recuperar
+# 06 · Deshacer y recuperar
 
-> **Objetivo del bloque:** saber qué herramienta usar cuando algo sale mal, distinguir lo que reescribe el historial de lo que lo respeta y recuperar commits perdidos con `reflog`.
+> **Qué vas a aprender:** saber qué herramienta usar cuando algo sale mal, distinguir lo que reescribe el historial de lo que lo respeta, recuperar commits con `reflog` y trabajar con etiquetas.
 
-## Índice del bloque
+## Índice
 
 1. [Mapa de deshacer](#1-mapa-de-deshacer)
 2. [git restore: deshacer cambios locales](#2-git-restore-deshacer-cambios-locales)
@@ -13,9 +13,7 @@
 7. [git cherry-pick: llevar un commit a otra rama](#7-git-cherry-pick-llevar-un-commit-a-otra-rama)
 8. [Etiquetas](#8-etiquetas)
 9. [Cópialo tú: laboratorio de deshacer](#9-cópialo-tú-laboratorio-de-deshacer)
-10. [Errores típicos](#10-errores-típicos)
-11. [Ejercicios](#11-ejercicios)
-12. [Chuleta del bloque](#12-chuleta-del-bloque)
+10. [Problemas frecuentes](#10-problemas-frecuentes)
 
 ---
 
@@ -206,6 +204,8 @@ git revert --no-edit HEAD
 | Cancelar una reversión con conflicto | `git revert --abort` |
 | Revertir un commit de merge | `git revert -m 1 HASH_MERGE` (indica el padre principal; avanzado) |
 
+Esquema: el commit original sigue en el historial y se añade uno nuevo con el cambio inverso.
+
 ```mermaid
 gitGraph
     commit id: "feat: login"
@@ -281,21 +281,23 @@ Casos típicos:
 - Una compañera hizo un commit con una utilidad en su rama y lo necesitas ya, sin fusionar toda su rama.
 - Te equivocaste de rama al hacer un commit: creas la rama correcta, haces `cherry-pick` del commit y limpias la rama equivocada.
 
+Esquema: el commit de `hotfix` se copia en `main` como un commit nuevo; la rama `hotfix` no se fusiona.
+
 ```mermaid
 gitGraph
     commit id: "Inicio"
     branch hotfix
-    commit id: "fix: login" type: HIGHLIGHT
+    commit id: "fix: login"
     checkout main
     commit id: "docs: guía"
     cherry-pick id: "fix: login"
     commit id: "feat: contacto"
 ```
 
-En el diagrama:
+En el esquema:
 
-- `fix: login` se creó en `hotfix` (resaltado con `type: HIGHLIGHT`).
-- `cherry-pick id: "fix: login"` crea una **copia** de ese commit en `main`.
+- `fix: login` se creó en la rama `hotfix`.
+- `cherry-pick` crea una **copia** de ese commit en `main`.
 - La rama `hotfix` no se fusiona: sigue teniendo su propio commit.
 - El commit copiado tiene un hash distinto del original.
 
@@ -310,8 +312,6 @@ git cherry-pick --continue
 # o cancelar:
 git cherry-pick --abort
 ```
-
-> En Mermaid, `cherry-pick id: "..."` necesita que el commit referenciado tenga un `id` definido, que pertenezca a **otra rama** y que la rama actual tenga al menos un commit. Si no se cumple, Mermaid da error.
 
 ---
 
@@ -362,17 +362,6 @@ No es obligatorio usar SemVer en clase, pero es la convención más extendida. E
 | Mover una etiqueta (solo si no está publicada) | `git tag -f v1.0 HASH` (y `git push -f origin v1.0`) |
 
 > `git push` **no sube las etiquetas por sí solo**. Si publicas una versión, acuérdate de subirla; si no, en GitHub no aparecerá en *Releases* ni en la pestaña de tags.
-
-### Etiquetas y `gitGraph`
-
-En Mermaid, una etiqueta se añade a un commit o a un merge:
-
-```text
-commit id: "feat: inicio" tag: "v0.1.0"
-merge release-1.0 tag: "v1.0.0"
-```
-
-Es una representación visual: en Git real la etiqueta es una referencia independiente que apunta a ese commit. Para ver tu versión real: `git show v1.0`.
 
 ### Ver una versión antigua: cuidado con el HEAD separado
 
@@ -490,7 +479,7 @@ git reflog
 
 En `git reflog` verás todos los movimientos: commits, `reset`, `revert`, cambios de rama y `cherry-pick`.
 
-Diagrama final aproximado:
+Vista esquemática del historial final:
 
 ```mermaid
 gitGraph
@@ -501,13 +490,13 @@ gitGraph
     commit id: "feat: prueba experimento" tag: "v1.0"
 ```
 
-> En tu historial real el `Revert` tendrá el mensaje completo `Revert "docs: añade versión 3 con ejemplos"`; en el diagrama se abrevia para que quepa.
+> En tu historial real el `Revert` tendrá el mensaje completo `Revert "docs: añade versión 3 con ejemplos"`; en el esquema se abrevia para que quepa.
 
 ---
 
-## 10. Errores típicos
+## 10. Problemas frecuentes
 
-| # | Error | Qué ocurre | Cómo evitarlo o arreglarlo |
+| # | Problema | Qué ocurre | Cómo evitarlo o arreglarlo |
 |---|---|---|---|
 | 1 | `git restore archivo` con cambios sin guardar que querías conservar | Se pierden los cambios del directorio de trabajo; no hay papelera | Revisa `git diff` antes; si dudas, haz `git stash` o un commit en una rama |
 | 2 | `git reset --hard` sin pensar | Se pierden commits y cambios locales | Crea una rama de respaldo o `git stash`; para publicados usa `revert`; si acaba de pasar, busca en `git reflog` |
@@ -522,215 +511,3 @@ gitGraph
 | 11 | Olvidar subir la etiqueta | En GitHub no aparece la versión | `git push origin v1.0` o `git push --tags` |
 | 12 | Borrar solo la etiqueta local | La etiqueta sigue en GitHub | `git push origin --delete v1.0` además de `git tag -d v1.0` |
 | 13 | Commitear un archivo con secretos y luego borrarlo en otro commit | El secreto sigue en el historial | Revoca la credencial; para limpiar el historial usa `git filter-repo` o BFG, coordinado con el equipo |
-
----
-
-## 11. Ejercicios
-
-### Ejercicio 1 · Elige la herramienta
-
-Indica el comando más adecuado para cada caso:
-
-1. Has modificado `estilos.css` y no quieres conservar los cambios.
-2. Has hecho `git add estilos.css` pero quieres preparar otro archivo distinto; no quieres perder lo editado.
-3. Acabas de hacer un commit local con el mensaje `wip` y quieres cambiar solo el mensaje.
-4. Olvidaste incluir `contacto.html` en el último commit local (aún no publicado).
-5. Quieres deshacer un commit que ya está en `origin/main` y que rompió la web.
-6. Has hecho un `reset --hard` y quieres recuperar el commit anterior.
-7. Necesitas llevar a `release-1.0` un único commit de `main` con una corrección urgente.
-
-<details>
-<summary>Ver solución</summary>
-
-1. `git restore estilos.css`
-2. `git restore --staged estilos.css`
-3. `git commit --amend -m "mensaje corregido"`
-4. `git add contacto.html && git commit --amend --no-edit`
-5. `git revert HASH` (y `git push` para publicar la reversión)
-6. `git reflog` para localizar el hash y `git switch -c recuperado HASH` (o `git reset --hard HASH`)
-7. `git switch release-1.0` y `git cherry-pick HASH`
-
-</details>
-
-### Ejercicio 2 · Predice el resultado de reset
-
-Tienes tres commits `A ← B ← C` en `main` y el directorio de trabajo limpio. Ejecutas `git reset` hasta `B`. Completa la tabla para `--soft`, `--mixed` y `--hard`:
-
-| | Rama `main` apunta a | ¿Cambios de C en staging? | ¿Cambios de C en el directorio de trabajo? |
-|---|---|---|---|
-| `--soft` | | | |
-| `--mixed` | | | |
-| `--hard` | | | |
-
-<details>
-<summary>Ver solución</summary>
-
-| | Rama `main` apunta a | ¿Cambios de C en staging? | ¿Cambios de C en el directorio de trabajo? |
-|---|---|---|---|
-| `--soft` | B | Sí, preparados | Sí |
-| `--mixed` | B | No | Sí, sin preparar |
-| `--hard` | B | No | No (descartados) |
-
-En los tres casos C deja de estar en la rama `main`. Tras `--hard`, C todavía se puede recuperar del `reflog` durante un tiempo; los cambios de C nunca confirmados no.
-
-</details>
-
-### Ejercicio 3 · Interpreta `revert` y `cherry-pick`
-
-```mermaid
-gitGraph
-    commit id: "feat: inicio"
-    branch hotfix
-    commit id: "fix: login" type: HIGHLIGHT
-    checkout main
-    commit id: "docs: guía"
-    cherry-pick id: "fix: login"
-    commit id: "Revert: docs guía" type: REVERSE
-    commit id: "feat: contacto" tag: "v0.3"
-```
-
-Responde:
-
-1. ¿Cuántos commits hay en `main` y cuántos en `hotfix`?
-2. ¿Aplica `main` el cambio de `fix: login`? ¿Es el mismo commit (mismo hash) que el de `hotfix`?
-3. ¿Por qué `fix: login` aparece resaltado y `Revert: docs guía` aparece como revertido?
-4. ¿Qué etiqueta tiene la versión final y sobre qué commit está?
-5. Escribe los comandos reales aproximados que producirían esta historia.
-
-<details>
-<summary>Ver solución</summary>
-
-1. En `main` hay **5 commits**: «feat: inicio», «docs: guía», la copia de «fix: login», «Revert: docs guía» y «feat: contacto». En `hotfix` hay **1 commit propio**: «fix: login» (además del ancestro común «Inicio»).
-2. Sí, `main` recibe una copia del cambio de `fix: login`, pero es un **commit nuevo con otro hash**, creado por `cherry-pick`.
-3. `fix: login` está resaltado con `type: HIGHLIGHT` para destacar que es el commit origen que se va a copiar. `Revert: docs guía` usa `type: REVERSE` para indicar que es un commit de reversión (deshace los cambios de un commit anterior).
-4. La etiqueta es `v0.3` y está sobre el último commit, `feat: contacto`.
-5. Una secuencia posible:
-
-```bash
-# en main
-git add . && git commit -m "feat: inicio"
-git switch -c hotfix
-# cambios de login
-git add . && git commit -m "fix: login"
-git switch main
-# cambios de documentación
-git add . && git commit -m "docs: guía"
-git cherry-pick hotfix            # o el hash del commit
-git revert --no-edit HEAD~1       # revierte docs: guía (o usar su hash)
-# cambios de contacto
-git add . && git commit -m "feat: contacto"
-git tag -a v0.3 -m "Versión 0.3"
-```
-
-> La rama `hotfix` no se ha fusionado en `main`: sigue teniendo su commit original.
-
-</details>
-
-### Ejercicio 4 · Dibuja el `gitGraph` de una reversión
-
-Dibuja el diagrama de este historial lineal:
-
-1. `feat: crea cabecera`
-2. `feat: añade carrito`
-3. `fix: calcula IVA`
-4. Un commit de reversión de `fix: calcula IVA`
-5. `docs: añade guía` con etiqueta `v1.0.1`
-
-Usa `type: REVERSE` para el commit de reversión y `tag` para la etiqueta.
-
-<details>
-<summary>Ver solución</summary>
-
-```mermaid
-gitGraph
-    commit id: "feat: crea cabecera"
-    commit id: "feat: añade carrito"
-    commit id: "fix: calcula IVA"
-    commit id: "Revert: fix calcula IVA" type: REVERSE
-    commit id: "docs: añade guía" tag: "v1.0.1"
-```
-
-</details>
-
-### Ejercicio 5 · Corrige las frases
-
-1. «Para deshacer un commit que ya he subido a GitHub, hago `git reset --hard HEAD~1` y `git push --force`.»
-2. «He hecho `git restore index.html` y he perdido los cambios que no había guardado. ¿Cómo los recupero?»
-3. «He hecho `git commit --amend` de un commit que ya estaba en `main` compartido y ahora `git push` me lo rechaza.»
-4. «Hice `git cherry-pick` y ahora `git branch -d rama` falla porque la rama no está fusionada.»
-
-<details>
-<summary>Ver solución</summary>
-
-1. Es peligroso y además innecesario. En una rama compartida no se reescribe el historial: `git revert HASH` + `git push`.
-2. Si los cambios nunca estuvieron en un commit ni en el staging, Git no los conoce y no se pueden recuperar con Git. Si estaban en staging o en un commit anterior, se pueden recuperar con `git restore` o `git reflog` según el caso.
-3. `--amend` cambia el hash del commit; el remoto conserva el antiguo y los historiales divergen. En una rama compartida no debe corregirse así; hay que coordinarse con el equipo y, si es imprescindible, `git push --force-with-lease` solo si se acuerda y nadie ha integrado el commit antiguo. La alternativa segura es dejar el mensaje o revertir.
-4. Es normal: `cherry-pick` copia el commit a otra rama, pero no fusiona la rama original, así que Git no la considera fusionada. Si ya no la necesitas, `git branch -D rama`; si necesitas el historial completo, fusiónala.
-
-</details>
-
-### Ejercicio 6 · Reto: recupera la rama perdida
-
-Estás en `main` y borras por error una rama llamada `feature-pago` que tenía dos commits sin fusionar:
-
-```bash
-git branch -D feature-pago
-```
-
-Escribe los pasos para recuperarla con `reflog` y comprobar que los commits vuelven a estar accesibles.
-
-<details>
-<summary>Ver solución</summary>
-
-```bash
-git reflog
-# Localizar la línea que dice "commit: ..." de feature-pago o
-# "branch: Deleted branch feature-pago" y anotar el hash anterior.
-git switch -c feature-pago HASH_RECUPERADO
-git log --oneline --graph --decorate -3
-```
-
-La salida de `reflog` suele incluir algo como:
-
-```text
-9f8e7d6 HEAD@{3}: commit: feat: primer pago
-...
-5c4b3a2 HEAD@{5}: branch: Created from HEAD
-```
-
-Se elige el hash del último commit de la rama borrada (el más reciente de esa rama). Crear una rama nueva apuntando a ese commit recupera ambos commits y su historia.
-
-</details>
-
----
-
-## 12. Chuleta del bloque
-
-| Necesito… | Escribo… |
-|---|---|
-| Descartar cambios de un archivo | `git restore archivo` |
-| Sacar del staging sin perder cambios | `git restore --staged archivo` |
-| Recuperar archivo de otro commit | `git restore --source=HASH archivo` |
-| Cambiar el mensaje del último commit | `git commit --amend -m "nuevo mensaje"` |
-| Añadir olvido al último commit | `git add archivo && git commit --amend --no-edit` |
-| Deshacer último commit conservando todo preparado | `git reset --soft HEAD~1` |
-| Deshacer último commit conservando sin preparar | `git reset HEAD~1` |
-| Deshacer último commit descartando cambios | `git reset --hard HEAD~1` |
-| Deshacer commit publicado | `git revert HASH` / `git revert --no-edit HEAD` |
-| Continuar / abortar revert | `git revert --continue` / `git revert --abort` |
-| Revertir merge | `git revert -m 1 HASH_MERGE` |
-| Ver movimientos de HEAD | `git reflog` |
-| Recuperar rama en un commit | `git switch -c rama HASH` |
-| Copiar un commit de otra rama | `git switch rama-destino && git cherry-pick HASH` |
-| Continuar / abortar cherry-pick | `git cherry-pick --continue` / `git cherry-pick --abort` |
-| Crear etiqueta anotada | `git tag -a v1.0 -m "Versión 1.0"` |
-| Ver etiquetas | `git tag -n` / `git show v1.0` |
-| Subir etiqueta | `git push origin v1.0` / `git push --tags` |
-| Borrar etiqueta local y remota | `git tag -d v1.0` / `git push origin --delete v1.0` |
-| Mirar una versión sin modificarla | `git switch --detach v1.0` y volver con `git switch main` |
-| Mermaid commit normal / resaltado | `commit id: "..."` / `commit id: "..." type: HIGHLIGHT` |
-| Mermaid commit revertido | `commit id: "..." type: REVERSE` |
-| Mermaid copia de un commit | `cherry-pick id: "..."` |
-| Mermaid etiqueta | `tag: "v1.0"` en `commit` o `merge` |
-
-> Siguiente bloque: unir todo en un flujo de trabajo de equipo y aprender a documentarlo con `gitGraph` de forma clara y honesta.

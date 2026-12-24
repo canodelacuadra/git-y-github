@@ -1,4 +1,4 @@
-# 07 · Chuleta rápida de Git
+# 08 · Chuleta rápida de Git
 
 > Referencia compacta de comandos y conceptos. Pensada para imprimir y tener al lado mientras trabajas.
 
@@ -262,4 +262,4 @@ git branch -d feature-x
 5. Nunca subas secretos; si pasan, revócalos.
 6. Una rama por tarea; bórrala después de fusionar.
 7. Antes de crear una rama: `git switch main && git pull`.
-8. Documenta el flujo con `gitGraph` y compáralo con `git log --graph`.
+8. Antes de fusionar, actualiza `main` con `git pull`; después borra la rama integrada.

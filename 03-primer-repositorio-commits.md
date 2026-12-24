@@ -1,8 +1,8 @@
-# 02 · Primer repositorio y commits
+# 03 · Primer repositorio y commits
 
-> **Objetivo del bloque:** inicializar un repositorio, preparar y confirmar cambios con commits limpios y leer el historial con `git log`, `git diff` y `gitGraph`.
+> **Qué vas a aprender:** inicializar un repositorio, preparar y confirmar cambios con commits limpios, ignorar archivos que no deben subirse y leer el historial con `git log` y `git diff`.
 
-## Índice del bloque
+## Índice
 
 1. [Crear el repositorio](#1-crear-el-repositorio)
 2. [El ciclo add y commit](#2-el-ciclo-add-y-commit)
@@ -13,10 +13,7 @@
 7. [.gitignore](#7-gitignore)
 8. [Renombrar y borrar archivos](#8-renombrar-y-borrar-archivos)
 9. [Cópialo tú: tres commits en un proyecto](#9-cópialo-tú-tres-commits-en-un-proyecto)
-10. [Del historial real al gitGraph](#10-del-historial-real-al-gitgraph)
-11. [Errores típicos](#11-errores-típicos)
-12. [Ejercicios](#12-ejercicios)
-13. [Chuleta del bloque](#13-chuleta-del-bloque)
+10. [Problemas frecuentes](#10-problemas-frecuentes)
 
 ---
 
@@ -435,7 +432,7 @@ Salida aproximada (los hashes serán distintos en tu equipo):
 * 5c4b3a2 feat: crea página inicial
 ```
 
-El diagrama equivalente en `gitGraph`:
+Vista esquemática del historial:
 
 ```mermaid
 gitGraph
@@ -448,37 +445,7 @@ gitGraph
 
 ---
 
-## 10. Del historial real al gitGraph
-
-Para documentar un proyecto no copias todos los commits: **resumes** los que cuentan la historia. Así se traduce la salida real de `git log` a Mermaid:
-
-```text
-$ git log --oneline --decorate --graph
-* a1b2c3d (HEAD -> main) fix: corrige el menú
-* 9f8e7d6 feat: añade estilos
-* 5c4b3a2 (tag: v0.1) feat: crea página inicial
-```
-
-```mermaid
-gitGraph
-    commit id: "feat: página inicial" tag: "v0.1"
-    commit id: "feat: estilos"
-    commit id: "fix: menú"
-```
-
-| En `git log` | En `gitGraph` |
-|---|---|
-| `* 5c4b3a2 feat: crea página inicial` | `commit id: "feat: página inicial"` |
-| `(tag: v0.1)` | `tag: "v0.1"` |
-| `(HEAD -> main)` | No se dibuja: la rama actual se deduce del orden |
-| Hash `5c4b3a2` | No es obligatorio; si quieres, `id: "5c4b3a2 · feat: página inicial"` |
-| Orden cronológico descendente (más nuevo arriba) | Se escribe del más antiguo al más reciente |
-
-> Los hashes de estos apuntes son ficticios y sirven solo como ejemplo. En tu repositorio cada commit tendrá un hash distinto.
-
----
-
-## 11. Errores típicos
+## 10. Problemas frecuentes
 
 | # | Error | Síntoma | Solución |
 |---|---|---|---|
@@ -492,207 +459,3 @@ gitGraph
 | 8 | `git log` se queda «atascado» en la terminal | Aparece `:` al final | Pulsa `q` para salir del paginador; usa `git log --oneline` si no quieres paginador |
 | 9 | Commit raíz con medio proyecto a medias | Primer commit incompleto | No pasa nada: se puede `git add` y `git commit --amend` si aún no está publicado |
 | 10 | Archivos binarios enormes versionados | Repositorio lento e irreparablemente grande | No los subas; usa Git LFS o enlaces externos si son necesarios |
-
----
-
-## 12. Ejercicios
-
-### Ejercicio 1 · Ordena el arranque
-
-Ordena estos comandos para crear un proyecto `recetas` y su primer commit:
-
-```text
-git commit -m "feat: crea receta de tortilla"
-git init -b main
-mkdir recetas
-git add index.html
-cd recetas
-```
-
-<details>
-<summary>Ver solución</summary>
-
-```bash
-mkdir recetas
-cd recetas
-git init -b main
-# (crear index.html en VS Code)
-git add index.html
-git commit -m "feat: crea receta de tortilla"
-```
-
-`mkdir` y `cd` van antes de `git init`; `git add` antes de `git commit`.
-
-</details>
-
-### Ejercicio 2 · Qué comando usarías
-
-Escribe el comando para cada situación:
-
-1. Ver el estado resumido del repositorio.
-2. Preparar solo `contacto.html` y `estilos.css`.
-3. Ver los cambios preparados antes de confirmar.
-4. Confirmar con el mensaje `feat: añade página de contacto`.
-5. Ver el historial en una línea por commit, con ramas y etiquetas.
-6. Quitar `estilos.css` del staging sin perder los cambios.
-
-<details>
-<summary>Ver solución</summary>
-
-```bash
-git status -s
-git add contacto.html estilos.css
-git diff --staged
-git commit -m "feat: añade página de contacto"
-git log --oneline --graph --decorate --all
-git restore --staged estilos.css
-```
-
-</details>
-
-### Ejercicio 3 · Predice la salida
-
-Tienes un repositorio con un commit. Modificas `index.html`, ejecutas `git add index.html` y luego vuelves a modificar `index.html` en VS Code. Responde:
-
-1. ¿Qué muestra `git status -s`?
-2. ¿Qué muestra `git diff`?
-3. ¿Qué muestra `git diff --staged`?
-4. ¿Qué versión de `index.html` entraría en el commit si ejecutaras `git commit` ahora mismo?
-5. ¿Qué comando debes ejecutar para incluir también la segunda modificación?
-
-<details>
-<summary>Ver solución</summary>
-
-1. `MM` en `index.html`: hay cambios preparados y otros cambios sin preparar.
-2. Los cambios de la **segunda** modificación (los no preparados).
-3. Los cambios preparados con el `git add` (los de la primera modificación).
-4. La versión preparada, es decir, la del primer `git add`, no la última que escribiste.
-5. `git add index.html` de nuevo y después `git commit`.
-
-</details>
-
-### Ejercicio 4 · Crea tu `.gitignore`
-
-Escribe un `.gitignore` para un proyecto Node.js que ignore `node_modules/`, cualquier archivo `.log`, `.env`, `.env.local`, la carpeta `dist/` y `.DS_Store`. Después, explica cómo dejar de rastrear `.env` si ya estaba en el repositorio.
-
-<details>
-<summary>Ver solución</summary>
-
-```gitignore
-node_modules/
-*.log
-.env
-.env.local
-dist/
-.DS_Store
-```
-
-Para un archivo ya rastreado:
-
-```bash
-git rm --cached .env
-git add .gitignore
-git commit -m "chore: deja de rastrear .env y lo ignora"
-```
-
-> Si `.env` ya estaba en un commit publicado con secretos reales, cámbialos: siguen en el historial.
-
-</details>
-
-### Ejercicio 5 · Del `git log` al `gitGraph`
-
-Convierte esta salida en un diagrama `gitGraph`:
-
-```text
-$ git log --oneline --decorate --graph
-* 7d1e0f2 (HEAD -> main, tag: v1.0) docs: añade guía
-* 2c3b4a1 fix: corrige estilos del pie
-* 9a8b7c6 feat: añade catálogo
-* 1f2e3d4 feat: estructura inicial
-```
-
-<details>
-<summary>Ver solución</summary>
-
-```mermaid
-gitGraph
-    commit id: "feat: estructura inicial"
-    commit id: "feat: añade catálogo"
-    commit id: "fix: corrige pie"
-    commit id: "docs: añade guía" tag: "v1.0"
-```
-
-El orden se invierte: `gitGraph` se escribe del commit más antiguo al más reciente.
-
-</details>
-
-### Ejercicio 6 · Reto: historial de una landing
-
-Crea en un repositorio nuevo llamado `landing-personal` tres commits:
-
-1. `feat: crea estructura HTML` con `index.html`.
-2. `feat: añade estilos` con `estilos.css` enlazado desde el HTML.
-3. `chore: configura .gitignore` con `*.log` y `.env`.
-
-Comprueba con `git status` que `pruebas.log` y `.env` no aparecen como archivos pendientes y dibuja el `gitGraph` resultante.
-
-<details>
-<summary>Ver solución</summary>
-
-Secuencia de comandos:
-
-```bash
-mkdir landing-personal
-cd landing-personal
-git init -b main
-# crear index.html con VS Code
-git add index.html
-git commit -m "feat: crea estructura HTML"
-# crear estilos.css y enlazarlo en index.html
-git add index.html estilos.css
-git commit -m "feat: añade estilos"
-# crear .gitignore con *.log y .env
-git add .gitignore
-git commit -m "chore: configura .gitignore"
-git status
-git log --oneline --graph --decorate
-```
-
-```mermaid
-gitGraph
-    commit id: "feat: estructura HTML"
-    commit id: "feat: añade estilos"
-    commit id: "chore: configura .gitignore"
-```
-
-Si creas `pruebas.log` y `.env` después, `git status` debe seguir diciendo `working tree clean`.
-
-</details>
-
----
-
-## 13. Chuleta del bloque
-
-| Necesito… | Escribo… |
-|---|---|
-| Inicializar repositorio | `git init -b main` |
-| Ver estado | `git status` o `git status -s` |
-| Ver dónde está la raíz del repo | `git rev-parse --show-toplevel` |
-| Preparar un archivo | `git add archivo` |
-| Preparar todo | `git add .` |
-| Sacar del staging | `git restore --staged archivo` |
-| Confirmar | `git commit -m "tipo: mensaje"` |
-| Confirmar con cuerpo | `git commit -m "título" -m "explicación"` |
-| Ver historial corto | `git log --oneline` |
-| Ver historial con grafo | `git log --oneline --graph --all --decorate` |
-| Ver un commit | `git show HEAD` o `git show HASH` |
-| Ver cambios sin preparar | `git diff` |
-| Ver cambios preparados | `git diff --staged` |
-| Ver cambios totales respecto al último commit | `git diff HEAD` |
-| Ignorar archivos | Crear `.gitignore` y versionarlo |
-| Comprobar ignorados | `git check-ignore -v archivo` |
-| Dejar de rastrear sin borrar | `git rm --cached archivo` |
-| Renombrar / borrar | `git mv viejo nuevo` / `git rm archivo` |
-| Diagrama de un historial lineal | `gitGraph` + un `commit id: "mensaje"` por commit |
-
-> Siguiente bloque: ramas y fusiones. Ya tienes el historial lineal; ahora aprenderás a bifurcarlo sin romper `main`.

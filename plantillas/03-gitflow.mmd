@@ -1,0 +1,20 @@
+gitGraph
+    commit id: "inicio" tag: "v0.1"
+    branch develop
+    commit id: "docs: guía"
+    branch feature-login
+    commit id: "feat: login"
+    commit id: "test: login"
+    checkout develop
+    merge feature-login id: "merge: login"
+    branch release-1.0
+    commit id: "chore: versión 1.0"
+    checkout main
+    merge release-1.0 id: "release: v1.0" tag: "v1.0"
+    branch hotfix-1.0.1
+    commit id: "fix: login"
+    checkout main
+    merge hotfix-1.0.1 id: "hotfix: v1.0.1" tag: "v1.0.1"
+    checkout develop
+    merge release-1.0 id: "merge: release en develop"
+    merge hotfix-1.0.1 id: "merge: hotfix en develop"
